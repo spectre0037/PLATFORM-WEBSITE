@@ -3,6 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import inquiryRouter from '../routes/inquiryRoutes.js';
 import paymentRouter from '../routes/paymentRoutes.js';
+import courseRouter from '../routes/courseRoutes.js';
 import { handleStripeWebhook } from '../controllers/paymentController.js';
 
 dotenv.config();
@@ -24,15 +25,16 @@ app.use(cors({
   }
 }));
 
-// 1. CRITICAL STRIPE WEBHOOK RAW ENTRY ROUTE (Must run before global JSON middleware maps)
+// Stripe Webhook Endpoint (Processes Raw Binary Buffers)
 app.post('/api/v1/payments/webhook', express.raw({ type: 'application/json' }), handleStripeWebhook);
 
-// 2. Global application data parsers for all standard JSON entities
+// Generic Inbound Payload Parsing Engines
 app.use(express.json());
 
-// 3. Operational Routing Ingestion Gateways
+// Application API Mount Framework
 app.use('/api/v1/inquiries', inquiryRouter);
 app.use('/api/v1/payments', paymentRouter);
+app.use('/api/v1/courses', courseRouter);
 
 app.get('/api/v1/health', (req, res) => {
   res.status(200).json({
