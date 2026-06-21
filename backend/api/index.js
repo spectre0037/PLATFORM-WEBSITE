@@ -2,6 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import inquiryRouter from '../routes/inquiryRoutes.js';
+import paymentRouter from '../routes/paymentRoutes.js';
+import { handleStripeWebhook } from '../controllers/paymentController.js';
 
 dotenv.config();
 
@@ -9,7 +11,7 @@ const app = express();
 
 const allowedOrigins = [
   'http://localhost:3000',
-  'https://agencyplatform.com' 
+  'https://agencyplatform.com'
 ];
 
 app.use(cors({
@@ -22,17 +24,20 @@ app.use(cors({
   }
 }));
 
+// 1. CRITICAL STRIPE WEBHOOK RAW ENTRY ROUTE (Must run before global JSON middleware maps)
+app.post('/api/v1/payments/webhook', express.raw({ type: 'application/json' }), handleStripeWebhook);
+
+// 2. Global application data parsers for all standard JSON entities
 app.use(express.json());
 
-// Bind Enterprise Communication Routing Engines
+// 3. Operational Routing Ingestion Gateways
 app.use('/api/v1/inquiries', inquiryRouter);
+app.use('/api/v1/payments', paymentRouter);
 
-// Diagnostic baseline check route
 app.get('/api/v1/health', (req, res) => {
   res.status(200).json({
     status: 'online',
-    timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'development'
+    timestamp: new Date().toISOString()
   });
 });
 
