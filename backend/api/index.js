@@ -1,15 +1,15 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import inquiryRouter from '../routes/inquiryRoutes.js';
 
 dotenv.config();
 
 const app = express();
 
-// CORS Policy Rules Configuration
 const allowedOrigins = [
   'http://localhost:3000',
-  'https://agencyplatform.com' // Replace with your definitive production domain mapping later
+  'https://agencyplatform.com' 
 ];
 
 app.use(cors({
@@ -22,10 +22,12 @@ app.use(cors({
   }
 }));
 
-// Express built-in JSON payload processing middleware
 app.use(express.json());
 
-// Base diagnostic baseline check route
+// Bind Enterprise Communication Routing Engines
+app.use('/api/v1/inquiries', inquiryRouter);
+
+// Diagnostic baseline check route
 app.get('/api/v1/health', (req, res) => {
   res.status(200).json({
     status: 'online',
@@ -34,7 +36,6 @@ app.get('/api/v1/health', (req, res) => {
   });
 });
 
-// Port configuration for fallback local execution runs
 const PORT = process.env.PORT || 5000;
 if (process.env.NODE_ENV !== 'production') {
   app.listen(PORT, () => {
